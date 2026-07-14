@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WEB 1994–2040</title>
+<style>
+/* ============================================================
+   WEB 1994–2040 — the website that ages into the future
+   Single self-contained file · no external resources
+   ============================================================ */
+:root{
+  --stage-bg:#0a0a0c;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  background:var(--stage-bg);
+  overflow:hidden;
+  font-family:Arial,Helvetica,sans-serif;
+  color:#222;
+}
+/* seek helper: suppress transitions for one frame while catching up */
+body.noanim *{transition:none!important;}
+/* freeze: pause every css animation (F6 entry: 0.5s of total stillness) */
+body.freeze *{animation-play-state:paused!important;transition:none!important;}
+
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
+
+/* ---------- browser frame (continuity element #5) ---------- */
+#browser{
+  position:relative;
+  width:min(940px,94vw);
+  height:min(640px,88vh);
+  display:flex;flex-direction:column;
+  transition:transform 1.5s cubic-bezier(.22,.61,.36,1),opacity 1.6s ease,filter 1.6s ease,box-shadow 1.5s ease;
+  z-index:20;
+}
+#chrome{
+  flex:0 0 auto;
+  display:flex;align-items:center;gap:8px;
+  padding:5px 8px;
+  transition:background .8s ease,border-color .8s ease;
+}
+.cbtn{font-size:11px;user-select:none;}
+#urlbar{
+  flex:1;display:flex;align-items:center;
+  padding:3px 8px;font-size:11px;
+  font-family:"Courier New",monospace;
+  white-space:nowrap;overflow:hidden;
+}
+#tabrow{display:none;padding:4px 8px 0 8px;font-size:11px;}
+#tab{display:inline-block;padding:4px 14px;border-radius:6px 6px 0 0;}
+#viewport{
+  position:relative;flex:1;overflow:hidden;
+  background:#fff;
+  transition:background .8s ease;
+}
+section[data-ph]{position:absolute;inset:0;display:none;overflow:hidden;}
+
+/* phase visibility (display toggle = instant; entry drama = keyframes) */
+body[data-phase="1"] #ph1{display:block;}
+body[data-phase="2"] #ph2{display:block;}
+body[data-phase="3"] #ph3{display:block;animation:ph3in 1.2s ease both;}
+body[data-phase="4"] #ph4{display:block;animation:ph4in .9s cubic-bezier(.2,.7,.3,1) both;}
+body[data-phase="5"] #ph5{display:block;animation:ph5in .7s ease both;}
+body[data-phase="6"] #ph6{display:block;}
+body[data-phase="7"] #ph7{display:block;}
+@keyframes ph3in{from{filter:brightness(0);}to{filter:brightness(1);}}
+@keyframes ph4in{from{transform:translateY(46%);}to{transform:translateY(0);}}
+@keyframes ph5in{from{filter:invert(1) brightness(.8);}to{filter:none;}}
+
+/* ============ ERA STYLES: CHROME BAR ============ */
+/* F1 — Netscape-gray bevel */
+body[data-phase="1"] #chrome{background:#c0c0c0;border-bottom:2px solid #808080;box-shadow:inset 0 1px 0 #fff;}
+body[data-phase="1"] .cbtn{background:#c0c0c0;border:2px outset #fff;padding:2px 8px;font-family:Arial;color:#000;}
+body[data-phase="1"] #urlbar{background:#fff;border:2px inset #808080;color:#000;}
+/* F2 — deep blue "WebExplorer" */
+body[data-phase="2"] #chrome{background:linear-gradient(#1a3f8f,#0a1f52);border-bottom:1px solid #000;}
+body[data-phase="2"] .cbtn{background:linear-gradient(#3a5fb0,#1a3f8f);border:1px outset #6a8fd0;padding:2px 8px;color:#fff;}
+body[data-phase="2"] #urlbar{background:#fff;border:1px inset #888;color:#000;}
+/* F3 — tabbed, glossy */
+body[data-phase="3"] #tabrow,body[data-phase="4"] #tabrow,body[data-phase="5"] #tabrow{display:block;}
+body[data-phase="3"] #chrome{background:linear-gradient(#eef4fb,#cfdff2);border-bottom:1px solid #9db8d6;}
+body[data-phase="3"] #tabrow{background:linear-gradient(#b8cfe8,#9db8d6);}
+body[data-phase="3"] #tab{background:linear-gradient(#fff,#e4eefa);color:#234;}
+body[data-phase="3"] .cbtn{width:20px;height:20px;border-radius:50%;background:linear-gradient(#fff,#cfe0f2);border:1px solid #9db8d6;font-size:0;padding:0;}
+body[data-phase="3"] #urlbar{background:#fff;border:1px solid #9db8d6;border-radius:12px;color:#345;}
+/* F4 — flat light */
+body[data-phase="4"] #chrome{background:#f1f3f4;border-bottom:1px solid #dadce0;}
+body[data-phase="4"] #tabrow{background:#dee1e6;}
+body[data-phase="4"] #tab{background:#f1f3f4;color:#333;}
+body[data-phase="4"] .cbtn{width:16px;height:16px;border-radius:50%;background:#dadce0;border:none;font-size:0;padding:0;}
+body[data-phase="4"] #urlbar{background:#fff;border:1px solid #dadce0;border-radius:14px;color:#555;}
+/* F5 — dark */
+body[data-phase="5"] #chrome{background:#202124;border-bottom:1px solid #3c4043;}
+body[data-phase="5"] #tabrow{background:#171717;}
+body[data-phase="5"] #tab{background:#202124;color:#e8eaed;}
+body[data-phase="5"] .cbtn{width:16px;height:16px;border-radius:50%;background:#3c4043;border:none;font-size:0;padding:0;}
+body[data-phase="5"] #urlbar{background:#292a2d;border:1px solid #3c4043;border-radius:14px;color:#bdc1c6;}
+/* F6 — thin, translucent, machine-first */
+body[data-phase="6"] #chrome{background:rgba(10,16,28,.85);border-bottom:1px solid rgba(90,220,180,.25);}
+body[data-phase="6"] .cbtn{width:10px;height:10px;border-radius:50%;background:rgba(90,220,180,.3);border:none;font-size:0;padding:0;}
+body[data-phase="6"] #urlbar{background:transparent;border:none;color:#5adcb4;}
+/* F7 — the browser shrinks into a source card */
+body[data-phase="7"] #browser{
+  transform:translate(26vw,-10vh) scale(.24);
+  box-shadow:0 30px 80px rgba(0,0,0,.35);
+  border-radius:18px;
+}
+body[data-phase="7"] #chrome{background:#eceff3;border-bottom:1px solid #dde2e8;}
+body[data-phase="7"] .cbtn{width:14px;height:14px;border-radius:50%;background:#d5dae1;border:none;font-size:0;padding:0;}
+body[data-phase="7"] #urlbar{background:#fff;border:1px solid #dde2e8;border-radius:12px;color:#667;}
+/* F8/F9 — the frame dissolves */
+body[data-phase="8"] #browser{transform:translate(26vw,-10vh) scale(.22);opacity:0;filter:blur(14px);}
+body[data-phase="9"] #browser{opacity:0;}
+
+/* ============================================================
+   F1 — 1994–1996 GeoCities-era
+   ============================================================ */
+#ph1{background:#c0c0c0;font-family:"Times New Roman",Times,serif;text-align:center;}
+#ph1 .starbg{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease;background-repeat:repeat;}
+#ph1.stars .starbg{opacity:1;}
+#ph1 .inner{position:relative;padding:14px 20px;display:none;}
+#ph1.loaded .inner{display:block;}
+#ph1.stars .inner{color:#fff;}
+#modem{
+  position:absolute;inset:0;background:#000;color:#0f0;
+  font-family:"Courier New",monospace;font-size:15px;text-align:left;
+  padding:26px;white-space:pre-wrap;z-index:5;
+}
+#ph1.loaded #modem{display:none;}
+#ph1 .marq{overflow:hidden;border:1px solid #808080;background:#000;color:#ff0;font-size:15px;margin:6px auto;width:92%;}
+#ph1 .marq span{display:inline-block;white-space:nowrap;padding-left:100%;animation:marq 11s linear infinite;}
+@keyframes marq{to{transform:translateX(-100%);}}
+#ph1 .atspin{display:inline-block;font-size:34px;color:#00f;animation:spin 2.4s linear infinite;}
+#ph1.stars .atspin{color:#0ff;}
+@keyframes spin{to{transform:rotate(360deg);}}
+#ph1 .uc{
+  margin:10px auto;width:82%;padding:5px 0;font-weight:bold;color:#000;font-family:Arial;
+  background:repeating-linear-gradient(45deg,#ffd700 0 14px,#000 14px 28px);
+}
+#ph1 .uc b{background:#ffd700;padding:1px 8px;}
+#ph1 .webring{margin:12px 0;}
+#ph1 .wr{
+  display:inline-block;width:96px;height:31px;line-height:29px;font-size:9px;font-family:Arial;
+  background:#008080;color:#fff;border:2px outset #fff;margin:0 4px;vertical-align:middle;
+}
+#ph1 .bestviewed{font-size:11px;font-family:Arial;margin-top:10px;}
+#ph1.stars .bestviewed{color:#ccc;}
+#ph1 a{color:#0000ee;text-decoration:underline;}
+#ph1.stars a{color:#66ccff;}
+#ph1 .hr3d{border:none;border-top:2px groove #fff;margin:8px 10%;}
+.blink{animation:blink 1s steps(1) infinite;}
+@keyframes blink{50%{opacity:0;}}
+
+/* ============================================================
+   F2 — 1997–2003 Flash-era
+   ============================================================ */
+#ph2{background:#000;color:#fff;font-family:Verdana,Arial,sans-serif;}
+#splash{position:absolute;inset:0;background:#000;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;}
+#ph2.loaded #splash{display:none;}
+#splashTitle{
+  font-size:34px;font-weight:bold;letter-spacing:4px;
+  background:linear-gradient(90deg,#0ff,#f0f,#ff0);-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 22px rgba(0,255,255,.35);
+}
+#loadwrap{width:52%;border:1px solid #0ff;padding:2px;}
+#loadbar{height:12px;width:0%;background:linear-gradient(90deg,#0ff,#f0f);}
+#loadpct{font-size:12px;color:#0ff;font-family:"Courier New",monospace;}
+#skipintro{
+  position:absolute;right:36px;bottom:30px;padding:7px 16px;font-size:11px;letter-spacing:2px;
+  background:#000;color:#0ff;border:1px solid #0ff;cursor:pointer;transition:transform .15s ease;
+}
+#ph2 .portal{position:absolute;inset:0;padding:10px;display:grid;grid-template-columns:170px 1fr 170px;grid-template-rows:auto 1fr auto;gap:8px;}
+#ph2 .cell{border:1px solid #333;background:#0a0a14;padding:8px;font-size:11px;overflow:hidden;}
+#ph2 .lens{position:absolute;width:280px;height:280px;left:18%;top:6%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.28),rgba(0,255,255,.1) 40%,transparent 70%);}
+#ph2 .banner{
+  text-align:center;font-weight:bold;font-size:13px;padding:9px 4px;margin-bottom:8px;
+  background:linear-gradient(90deg,#ff0,#f00);color:#000;border:2px solid #fff;
+}
+#ph2 .banner.b2{background:linear-gradient(90deg,#0f0,#0aa);}
+#ph2 .banner.b3{background:linear-gradient(90deg,#f0f,#00f);color:#fff;}
+#ph2 .navlist div{padding:5px;border-bottom:1px dotted #444;color:#0ff;}
+#popup{
+  position:absolute;left:34%;top:26%;width:270px;background:#d4d0c8;color:#000;
+  border:2px outset #fff;z-index:5;font-size:11px;font-family:Tahoma,Arial,sans-serif;
+  box-shadow:6px 6px 0 rgba(0,0,0,.5);
+}
+#popup .ptitle{background:linear-gradient(90deg,#0a246a,#a6caf0);color:#fff;padding:3px 6px;font-weight:bold;display:flex;justify-content:space-between;}
+#popup .pbody{padding:12px;text-align:center;}
+#popup .px{background:#d4d0c8;border:1px outset #fff;padding:0 4px;cursor:pointer;}
+
+/* ============================================================
+   F3 — 2004–2011 Web 2.0
+   ============================================================ */
+#ph3{background:linear-gradient(#eaf4fd,#fdfdff 40%);font-family:"Trebuchet MS",Verdana,sans-serif;color:#345;}
+#ph3 .glosshead{
+  margin:16px auto 8px;width:88%;padding:16px;border-radius:14px;text-align:center;position:relative;
+  background:linear-gradient(#8fd0ff,#3a9bdc 48%,#2a8bd0 52%,#5db4ec);
+  box-shadow:0 3px 8px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.7);
+}
+#ph3 .beta{
+  position:absolute;top:-8px;right:-8px;background:#ff8a00;color:#fff;font-size:11px;font-weight:bold;
+  padding:3px 10px;border-radius:10px;transform:rotate(8deg);box-shadow:0 2px 4px rgba(0,0,0,.25);
+}
+#ph3 .cols{display:flex;gap:14px;width:88%;margin:0 auto;}
+#ph3 .main{flex:1;}
+#ph3 .side{width:200px;}
+#ph3 .box{background:#fff;border:1px solid #cfe0ef;border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px;box-shadow:0 2px 4px rgba(0,0,0,.06);}
+#ph3 .gbtn{
+  display:inline-block;padding:8px 22px;border-radius:20px;color:#fff;font-weight:bold;font-size:13px;margin:4px;
+  background:linear-gradient(#9be15d,#4caf22 50%,#3d9c18 52%,#66c93a);
+  box-shadow:0 3px 6px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.6);
+}
+#ph3 .gbtn.blue{background:linear-gradient(#7cc4ff,#2a8bd0 50%,#1d7cc0 52%,#54aae6);}
+#ph3 .stars5{color:#f5a623;font-size:15px;letter-spacing:2px;}
+#ph3 .rss{display:inline-block;width:16px;height:16px;border-radius:4px;background:#ff8a00;position:relative;vertical-align:-3px;margin-right:5px;}
+#ph3 .rss::after{content:"";position:absolute;left:3px;bottom:3px;width:4px;height:4px;border-radius:50%;background:#fff;}
+#ph3 .friendrow{display:flex;gap:4px;margin-top:6px;}
+#ph3 .friendrow i{width:22px;height:22px;border-radius:4px;background:linear-gradient(#bcd,#89a);}
+#ph3 .skeuo{
+  position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .7s ease;
+  background:linear-gradient(#6d4c2f,#4e3319);
+}
+#ph3 .skeuo .paper{position:absolute;inset:34px;background:linear-gradient(#f7f2e2,#efe6cc);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.5);border:2px dashed #b9a67a;}
+#ph3.flash .skeuo{opacity:1;}
+#ph3 .commentbox{display:flex;gap:6px;margin-top:6px;}
+#ph3 .commentbox span.fld{flex:1;border:1px solid #cfe0ef;border-radius:6px;padding:6px;color:#9ab;font-size:11px;background:#fff;}
+
+/* ============================================================
+   F4 — 2012–2018 flat & responsive
+   ============================================================ */
+#ph4{background:#fff;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#333;text-align:center;}
+#ph4 .nav{display:flex;justify-content:space-between;align-items:center;padding:14px 26px;}
+#ph4 .logo{font-weight:300;letter-spacing:4px;font-size:14px;color:#555;}
+#ph4 .burger i{display:block;width:22px;height:2px;background:#555;margin:4px 0;}
+#ph4 .hero{
+  margin:0 auto;padding:34px 20px 22px;
+  background:linear-gradient(140deg,#5b7cfa 0%,#7fd1e8 100%);color:#fff;
+}
+#ph4 .cta{
+  display:inline-block;margin-top:16px;padding:10px 30px;border-radius:3px;background:#ff5a76;color:#fff;
+  font-size:13px;letter-spacing:1px;
+}
+#ph4 .cards{display:flex;gap:16px;justify-content:center;padding:22px;}
+#ph4 .card{width:170px;background:#fafafa;border:1px solid #eee;padding:16px;font-size:12px;color:#666;}
+#ph4 .card i{display:block;width:34px;height:34px;margin:0 auto 10px;border-radius:4px;}
+#ph4 .card:nth-child(1) i{background:#5b7cfa;}
+#ph4 .card:nth-child(2) i{background:#41c9a6;}
+#ph4 .card:nth-child(3) i{background:#f5a623;}
+#ph4 .cookiebar{
+  position:absolute;left:0;right:0;bottom:0;background:#2d2d2d;color:#ccc;font-size:11px;
+  padding:8px 16px;display:flex;justify-content:center;gap:14px;align-items:center;
+}
+#ph4 .cookiebar b{background:#5b7cfa;color:#fff;padding:3px 12px;border-radius:2px;font-weight:normal;}
+
+/* ============================================================
+   F5 — 2019–2026 the web of today
+   ============================================================ */
+#ph5{background:#0d0d14;color:#e8e8f0;font-family:Inter,"Segoe UI",Roboto,sans-serif;text-align:center;}
+#ph5 .toggle{position:absolute;top:12px;right:16px;width:38px;height:20px;border-radius:10px;background:#444;}
+#ph5 .toggle i{position:absolute;top:2px;left:20px;width:16px;height:16px;border-radius:50%;background:#ffd479;}
+#ph5 .hero5{
+  margin:44px auto 0;max-width:600px;padding:30px 20px;position:relative;
+}
+#ph5 .mesh{
+  position:absolute;inset:-40px -80px;filter:blur(46px);opacity:.55;pointer-events:none;
+  background:
+    radial-gradient(circle at 25% 30%,#7b2ff7,transparent 45%),
+    radial-gradient(circle at 75% 25%,#00d4b0,transparent 45%),
+    radial-gradient(circle at 55% 80%,#ff3d81,transparent 45%);
+}
+#ph5 .faas{position:relative;font-size:40px;font-weight:800;letter-spacing:-1px;background:linear-gradient(90deg,#a78bfa,#38e0c8);-webkit-background-clip:text;background-clip:text;color:transparent;}
+#ph5 .sub{position:relative;color:#9aa;font-size:13px;margin-top:10px;}
+#ph5 .aibadge{
+  display:inline-block;margin:6px 4px 0;padding:3px 10px;border:1px solid #38e0c8;border-radius:12px;
+  color:#38e0c8;font-size:10px;letter-spacing:2px;position:relative;
+}
+#ph5 .trial{position:relative;display:inline-block;margin-top:18px;padding:11px 28px;border-radius:8px;background:linear-gradient(90deg,#7b2ff7,#38e0c8);color:#fff;font-size:13px;}
+/* --- the suffocation overlays --- */
+#overlays{position:absolute;inset:0;z-index:8;pointer-events:none;display:none;}
+body[data-phase="5"] #overlays{display:block;}
+.ov{opacity:0;visibility:hidden;transition:opacity .5s ease;}
+.ov.show{opacity:1;visibility:visible;}
+#ovCookie{position:absolute;inset:0;background:rgba(4,4,10,.72);display:flex;align-items:center;justify-content:center;}
+#ovCookie .panel{background:#16161f;border:1px solid #333;border-radius:12px;padding:22px 26px;max-width:420px;font-size:12px;color:#ccc;text-align:left;}
+#ovCookie .panel h3{color:#fff;margin-bottom:8px;font-size:15px;}
+#ovCookie .panel b{display:inline-block;margin:12px 8px 0 0;padding:8px 16px;border-radius:6px;background:#38e0c8;color:#04222a;font-weight:600;}
+#ovCookie .panel i{display:inline-block;margin-top:12px;padding:8px 16px;border-radius:6px;border:1px solid #555;color:#999;font-style:normal;}
+#ovNews{position:absolute;left:50%;top:16%;transform:translateX(-50%);width:340px;background:#fff;color:#222;border-radius:10px;padding:20px;font-size:12px;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+#ovNews h3{font-size:16px;margin-bottom:6px;}
+#ovNews .fld{display:block;border:1px solid #ccc;border-radius:6px;padding:8px;color:#999;margin:10px 0 8px;text-align:left;}
+#ovNews b{display:block;background:#7b2ff7;color:#fff;border-radius:6px;padding:9px;font-weight:600;}
+#ovChat{position:absolute;right:20px;bottom:18px;width:230px;background:#fff;color:#222;border-radius:12px;overflow:hidden;font-size:11px;box-shadow:0 14px 40px rgba(0,0,0,.5);}
+#ovChat .chead{background:linear-gradient(90deg,#7b2ff7,#38e0c8);color:#fff;padding:8px 12px;font-weight:600;}
+#ovChat .cbody{padding:10px 12px;}
+#ovChat .cbody span{display:inline-block;background:#f0f0f5;border-radius:10px;padding:7px 10px;}
+#ovPush{position:absolute;left:18px;top:14px;width:290px;background:#fff;color:#222;border-radius:8px;padding:12px 14px;font-size:11px;box-shadow:0 14px 40px rgba(0,0,0,.5);text-align:left;}
+#ovPush b{display:inline-block;margin:8px 8px 0 0;padding:5px 14px;border-radius:5px;background:#5b7cfa;color:#fff;font-weight:normal;}
+#ovPush i{font-style:normal;color:#888;margin-right:10px;}
+#ovPay{position:absolute;left:0;right:0;top:46%;padding:26px 0 34px;text-align:center;
+  background:linear-gradient(transparent,rgba(10,10,18,.96) 26%,rgba(10,10,18,.96));backdrop-filter:blur(3px);}
+#ovPay h3{font-size:16px;color:#fff;}
+#ovPay p{font-size:12px;color:#9aa;margin:6px 0 12px;}
+#ovPay b{display:inline-block;background:#ff3d81;color:#fff;border-radius:6px;padding:9px 24px;font-weight:600;font-size:12px;}
+#ovPromo{position:absolute;left:0;right:0;top:0;background:linear-gradient(90deg,#ff3d81,#7b2ff7);color:#fff;font-size:11px;letter-spacing:1px;padding:7px;text-align:center;}
+#ovVideo{position:absolute;left:20px;bottom:18px;width:180px;height:102px;background:#000;border:1px solid #333;border-radius:8px;overflow:hidden;font-size:10px;color:#fff;}
+#ovVideo .vlive{position:absolute;top:6px;left:6px;background:#e00;padding:1px 6px;border-radius:3px;}
+#ovVideo .vbar{position:absolute;bottom:0;left:0;height:3px;background:#e00;width:40%;animation:vplay 8s linear infinite;}
+@keyframes vplay{from{width:0}to{width:100%}}
+#ovVideo .vtitle{position:absolute;bottom:8px;left:6px;right:6px;}
+
+/* ============================================================
+   F6 — 2027–2032 agent-native web
+   ============================================================ */
+#ph6{background:#040b12;color:#5adcb4;font-family:"Cascadia Mono","Consolas","Courier New",monospace;}
+#ph6 .ghost{
+  position:absolute;inset:0;opacity:.10;pointer-events:none;filter:saturate(.4);
+  background:linear-gradient(140deg,#5b7cfa,#7fd1e8);
+}
+#ph6 .inner6{position:relative;padding:26px 34px;font-size:12px;}
+#ph6 .jsonblock{
+  border:1px solid rgba(90,220,180,.3);border-radius:6px;padding:14px;white-space:pre;line-height:1.7;
+  background:rgba(6,20,26,.8);display:inline-block;text-align:left;margin-top:10px;
+}
+#ph6 .apirow{margin-top:12px;color:#8fd4ff;}
+#ph6 .apirow em{color:#5adcb4;font-style:normal;}
+#ph6 .badge6{
+  display:inline-block;margin-top:14px;padding:4px 12px;border:1px solid #5adcb4;border-radius:4px;
+  color:#041014;background:#5adcb4;font-weight:bold;letter-spacing:1px;font-size:11px;
+}
+#ph6 .marq6{overflow:hidden;border-top:1px solid rgba(90,220,180,.25);border-bottom:1px solid rgba(90,220,180,.25);margin-top:16px;padding:5px 0;color:#3fae8c;}
+#ph6 .marq6 span{display:inline-block;white-space:nowrap;padding-left:100%;animation:marq 14s linear infinite;}
+#bigMsg{
+  position:absolute;left:0;right:0;top:38%;text-align:center;font-size:30px;letter-spacing:2px;color:#fff;
+  opacity:0;transition:opacity .6s ease;font-weight:bold;
+}
+#bigMsg.m1{opacity:1;}
+#bigMsg.m2{color:#5adcb4;}
+
+/* ============================================================
+   F7 — 2033–2037 zero-click (the answer engine, stage level)
+   ============================================================ */
+#engine{
+  position:absolute;inset:0;z-index:10;opacity:0;visibility:hidden;transition:opacity 1.4s ease;
+  background:linear-gradient(#f6f7f9,#eef0f4);
+  font-family:"Segoe UI",Roboto,Helvetica,sans-serif;color:#333;
+}
+body[data-phase="7"] #engine,body[data-phase="8"] #engine{visibility:visible;}
+body[data-phase="7"] #engine{opacity:1;}
+body[data-phase="8"] #engine{opacity:0;transition:opacity 2s ease;}
+#engine .qwrap{max-width:620px;margin:12vh auto 0;padding:0 30px;}
+#engine .qpill{
+  display:inline-block;background:#fff;border:1px solid #dde2e8;border-radius:24px;padding:12px 24px;
+  font-size:15px;color:#555;box-shadow:0 4px 14px rgba(0,0,0,.05);
+}
+#answer{margin-top:34px;font-size:19px;line-height:1.75;color:#2c2f33;min-height:150px;}
+#srcchip{
+  display:inline-block;margin-top:22px;padding:5px 14px;border:1px solid #cfd6de;border-radius:14px;
+  font-size:11px;color:#778;background:#fff;opacity:0;transition:opacity .8s ease;
+}
+#srcchip.show{opacity:1;}
+
+/* ============================================================
+   F8 — 2038–2040 post-screen presence (stage level)
+   ============================================================ */
+#glow{position:absolute;inset:0;z-index:12;opacity:0;visibility:hidden;transition:opacity 2.2s ease;pointer-events:none;}
+body[data-phase="8"] #glow{opacity:1;visibility:visible;}
+body[data-phase="9"] #glow{opacity:0;visibility:visible;transition:opacity 3s ease;}
+#floatText{
+  position:absolute;left:0;right:0;top:44%;z-index:13;text-align:center;
+  font-family:Georgia,"Times New Roman",serif;font-size:30px;letter-spacing:1px;color:#f5e3c8;
+  opacity:0;visibility:hidden;
+}
+body[data-phase="8"] #floatText{opacity:1;visibility:visible;}
+#floatText span{opacity:0;display:inline-block;white-space:pre;transition:opacity .1s linear;text-shadow:0 0 26px rgba(255,190,120,.45);}
+
+/* ============================================================
+   F9 — closing card (stage level, covers everything)
+   ============================================================ */
+#finale{
+  position:absolute;inset:0;z-index:30;background:#000;display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;
+}
+body[data-phase="9"] #finale{display:flex;}
+#finale .f1{
+  font-family:"Courier New",monospace;font-size:15px;color:#8a8f98;letter-spacing:1px;
+  opacity:0;transition:opacity 1.4s ease;
+}
+#finale .f2{
+  font-family:"Segoe UI",Helvetica,Arial,sans-serif;font-weight:600;font-size:26px;letter-spacing:6px;color:#fff;
+  opacity:0;transition:opacity 1.8s ease;
+}
+#finale .f3{
+  font-family:"Courier New",monospace;font-size:11px;color:#4a4f58;letter-spacing:2px;margin-top:20px;
+  opacity:0;transition:opacity 1.6s ease;
+}
+#finale.s1 .f1{opacity:1;}
+#finale.s2 .f2{opacity:1;}
+#finale.s3 .f3{opacity:.9;}
+
+/* ============================================================
+   CONTINUITY ELEMENTS (stage level)
+   ============================================================ */
+/* year odometer — the silent engine of the show */
+#odo{
+  position:absolute;top:18px;right:22px;z-index:40;
+  font-family:"Courier New",monospace;font-size:22px;letter-spacing:3px;
+  padding:6px 14px;border-radius:6px;
+  background:rgba(0,0,0,.55);color:#ffd479;border:1px solid rgba(255,212,121,.35);
+  transition:color .8s ease,border-color .8s ease,background .8s ease;
+}
+body[data-phase="6"] #odo{color:#5adcb4;border-color:rgba(90,220,180,.4);}
+body[data-phase="7"] #odo{color:#667;background:rgba(255,255,255,.7);border-color:#cfd6de;}
+body[data-phase="8"] #odo{color:#f5e3c8;border-color:rgba(245,227,200,.25);background:transparent;}
+/* visitor counter */
+#counterBox{
+  position:absolute;left:26px;bottom:20px;z-index:40;font-size:13px;
+  padding:6px 12px;border-radius:4px;transition:all .6s ease;max-width:70vw;
+}
+body[data-phase="1"] #counterBox{font-family:"Times New Roman",serif;background:#000;color:#0f0;border:2px inset #808080;}
+body[data-phase="1"] #counterBox b{font-family:"Courier New",monospace;background:#000;color:#0f0;letter-spacing:2px;}
+body[data-phase="2"] #counterBox{font-family:"Comic Sans MS","Comic Sans",cursive;background:#000;color:#ff0;border:1px solid #f0f;}
+body[data-phase="2"] #counterBox b{color:#0ff;}
+body[data-phase="3"] #counterBox{font-family:"Trebuchet MS",sans-serif;background:#fff;color:#345;border:1px solid #cfe0ef;border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.1);}
+body[data-phase="4"] #counterBox{font-family:"Segoe UI",sans-serif;background:#fafafa;color:#666;border:1px solid #eee;}
+body[data-phase="5"] #counterBox{font-family:Inter,"Segoe UI",sans-serif;background:#16161f;color:#9aa;border:1px solid #333;}
+body[data-phase="5"] #counterBox b{color:#38e0c8;}
+body[data-phase="6"] #counterBox{font-family:"Consolas","Courier New",monospace;background:rgba(6,20,26,.85);color:#5adcb4;border:1px solid rgba(90,220,180,.3);}
+body[data-phase="7"] #counterBox{font-family:"Courier New",monospace;background:rgba(255,255,255,.8);color:#556;border:1px solid #cfd6de;}
+body[data-phase="8"] #counterBox,body[data-phase="9"] #counterBox{opacity:0;visibility:hidden;}
+/* contact element (inside viewport, ages with the page) */
+#contactEl{position:absolute;left:16px;bottom:12px;z-index:9;font-size:12px;transition:opacity .5s ease;}
+body[data-phase="1"] #contactEl{font-family:"Times New Roman",serif;}
+body[data-phase="2"] #contactEl{font-family:"Comic Sans MS",cursive;color:#0f0;text-shadow:0 0 8px #0f0;}
+body[data-phase="3"] #contactEl{font-family:"Trebuchet MS",sans-serif;color:#2a8bd0;}
+body[data-phase="4"] #contactEl{font-family:"Segoe UI",sans-serif;color:#5b7cfa;}
+body[data-phase="5"] #contactEl{font-family:Inter,sans-serif;color:#38e0c8;}
+body[data-phase="6"] #contactEl{font-family:"Consolas",monospace;color:#8fd4ff;font-size:11px;}
+body[data-phase="7"] #contactEl,body[data-phase="8"] #contactEl{opacity:0;}
+/* shared headline */
+#headline{position:absolute;z-index:9;transition:all .7s ease;pointer-events:none;}
+body[data-phase="1"] #headline{
+  left:0;right:0;top:34px;text-align:center;font-family:"Times New Roman",serif;font-size:46px;font-weight:bold;
+  color:#000080;text-shadow:2px 2px 0 #ff0000;
+}
+body[data-phase="1"].starsOn #headline{color:#fff;}
+body[data-phase="2"] #headline{
+  left:0;right:0;top:64px;text-align:center;font-family:Verdana,sans-serif;font-size:40px;font-weight:bold;letter-spacing:6px;
+  background:linear-gradient(90deg,#0ff,#f0f);-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 30px rgba(255,0,255,.4);
+}
+body[data-phase="3"] #headline{
+  left:0;right:0;top:34px;text-align:center;font-family:"Trebuchet MS",sans-serif;font-size:34px;font-weight:bold;color:#fff;
+  text-shadow:0 2px 3px rgba(0,0,0,.3);
+}
+body[data-phase="4"] #headline{
+  left:0;right:0;top:104px;text-align:center;font-family:"Segoe UI",sans-serif;font-weight:200;font-size:34px;letter-spacing:8px;color:#fff;
+}
+body[data-phase="5"] #headline{
+  left:22px;top:9px;font-family:Inter,sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;color:#e8e8f0;
+}
+body[data-phase="6"] #headline{
+  left:34px;top:20px;font-family:"Consolas",monospace;font-size:14px;letter-spacing:4px;color:#5adcb4;opacity:.8;
+}
+body[data-phase="7"] #headline{left:0;right:0;top:36px;text-align:center;font-family:"Segoe UI",sans-serif;font-size:26px;font-weight:600;color:#334;}
+body[data-phase="8"] #headline,body[data-phase="9"] #headline{opacity:0;}
+
+/* cue caption (bottom center) */
+#cueBar{
+  position:absolute;left:0;right:0;bottom:16px;z-index:41;text-align:center;pointer-events:none;
+  font-family:"Courier New",monospace;font-size:13px;letter-spacing:1px;color:#d8d8de;
+  text-shadow:0 1px 4px #000;opacity:0;transition:opacity .9s ease;
+}
+#cueBar.show{opacity:1;}
+body[data-phase="9"] #cueBar{opacity:0;}
+
+/* pause badge + debug HUD */
+#pauseBadge{
+  position:absolute;top:18px;left:22px;z-index:50;display:none;
+  font-family:"Courier New",monospace;font-size:12px;letter-spacing:2px;color:#fff;
+  background:rgba(0,0,0,.6);border:1px solid #555;padding:4px 10px;border-radius:4px;
+}
+body.paused #pauseBadge{display:block;}
+#hud{
+  position:absolute;bottom:16px;right:22px;z-index:50;display:none;
+  font-family:"Courier New",monospace;font-size:11px;color:#7f7;
+  background:rgba(0,0,0,.7);padding:5px 9px;border-radius:4px;white-space:pre;
+}
+body.hud #hud{display:block;}
+</style>
+</head>
+<body data-phase="1">
+<div id="stage">
+
+  <!-- browser frame -->
+  <div id="browser">
+    <div id="tabrow"><span id="tab">THE FUTURE</span></div>
+    <div id="chrome">
+      <span class="cbtn">Back</span><span class="cbtn">Forward</span><span class="cbtn">Reload</span>
+      <div id="urlbar"><span id="urltext"></span></div>
+    </div>
+    <div id="viewport">
+
+      <!-- F1: GeoCities era -->
+      <section id="ph1" data-ph="1">
+        <div id="modem"></div>
+        <div class="starbg"></div>
+        <div class="inner">
+          <div style="height:96px"></div>
+          <div class="marq"><span>WELCOME TO MY HOME PAGE ABOUT THE FUTURE!!! &nbsp; ★ &nbsp; WELCOME TO MY HOME PAGE ABOUT THE FUTURE!!!</span></div>
+          <p style="font-size:15px;margin:8px 0;"><span class="atspin">@</span>&nbsp; a fan page about <b>TOMORROW</b> — robots! flying cars! the information superhighway! &nbsp;<span class="atspin">@</span></p>
+          <hr class="hr3d">
+          <p style="font-size:13px;">my predictions &nbsp;·&nbsp; <a>cool future links</a> &nbsp;·&nbsp; <a>sign my guestbook</a> &nbsp;·&nbsp; <span class="blink" style="color:#f00;font-family:Arial;font-weight:bold;">NEW!</span></p>
+          <div class="uc"><b>UNDER CONSTRUCTION</b></div>
+          <div class="webring">
+            <span class="wr">&lt;&lt; PREV</span><span class="wr">THE FUTURE WEBRING</span><span class="wr">NEXT &gt;&gt;</span>
+          </div>
+          <p class="bestviewed">Best viewed in Netscape Navigator, 800×600</p>
+        </div>
+      </section>
+
+      <!-- F2: Flash era -->
+      <section id="ph2" data-ph="2">
+        <div id="splash">
+          <div id="splashTitle">ENTERING THE FUTURE ZONE</div>
+          <div id="loadwrap"><div id="loadbar"></div></div>
+          <div id="loadpct">0%</div>
+          <div id="skipintro">SKIP INTRO</div>
+        </div>
+        <div class="portal">
+          <div class="lens"></div>
+          <div class="cell" style="grid-column:1/4;">
+            <div class="banner blink">WIN A PALM PILOT!</div>
+          </div>
+          <div class="cell navlist">
+            <div>» ENTER SITE</div><div>» THE FUTURE</div><div>» PREDICTIONS 2000</div><div>» DOWNLOADS</div><div>» LINKZ</div><div>» GUESTBOOK</div>
+          </div>
+          <div class="cell" style="text-align:center;padding-top:60px;">
+            <div style="font-size:13px;color:#0ff;letter-spacing:2px;">*** THE FUTURE IS LOADING ***</div>
+            <p style="margin-top:14px;color:#aaa;">flash 5 required · turn speakers ON<br>(this site is 100% Y2K COMPLIANT)</p>
+          </div>
+          <div class="cell">
+            <div class="banner b2 blink">DOWNLOAD MORE RAM</div>
+            <div class="banner b3">FREE HIT COUNTER 4 U</div>
+          </div>
+          <div class="cell" style="grid-column:1/4;text-align:center;color:#888;">© 1999 futurezone portal — webmaster: andras</div>
+        </div>
+        <div id="popup">
+          <div class="ptitle"><span>★ FREE STUFF ★</span><span class="px">X</span></div>
+          <div class="pbody">CONGRATULATIONS!!!<br>You are our 1,000,000th visitor!<br><b class="blink">CLAIM YOUR PRIZE</b></div>
+        </div>
+      </section>
+
+      <!-- F3: Web 2.0 -->
+      <section id="ph3" data-ph="3">
+        <div class="glosshead"><span class="beta">BETA</span><div style="height:44px"></div></div>
+        <div class="cols">
+          <div class="main">
+            <div class="box">
+              <b>the future learns to talk back.</b> share your prediction, rate mine, join the conversation.
+              <div class="commentbox"><span class="fld">leave a comment…</span><span class="gbtn blue" style="padding:5px 14px;font-size:11px;">Post</span></div>
+            </div>
+            <div class="box"><span class="stars5">★★★★☆</span> 4.2/5 — rated by 312 users</div>
+            <div style="text-align:center;margin-top:6px;">
+              <span class="gbtn">Join the future!</span><span class="gbtn blue">Share it</span>
+            </div>
+          </div>
+          <div class="side">
+            <div class="box"><span class="rss"></span>subscribe to my feed</div>
+            <div class="box"><b>12 friends like the future</b><div class="friendrow"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <div class="box">my blogroll<br><span style="color:#2a8bd0;">futurethoughts · tomorrowlog · web-two-point-oh</span></div>
+          </div>
+        </div>
+        <div class="skeuo"><div class="paper"></div></div>
+      </section>
+
+      <!-- F4: flat & responsive -->
+      <section id="ph4" data-ph="4">
+        <div class="nav"><span class="logo">THE FUTURE</span><span class="burger"><i></i><i></i><i></i></span></div>
+        <div class="hero">
+          <div style="height:64px"></div>
+          <div style="font-size:13px;opacity:.85;">clean. minimal. everywhere.</div>
+          <span class="cta">Sign up free</span>
+        </div>
+        <div class="cards">
+          <div class="card"><i></i>Predictions</div>
+          <div class="card"><i></i>Trends</div>
+          <div class="card"><i></i>Tomorrow</div>
+        </div>
+        <div class="cookiebar"><span>We use cookies to improve your experience.</span><b>OK</b></div>
+      </section>
+
+      <!-- F5: today's web -->
+      <section id="ph5" data-ph="5">
+        <div class="toggle"><i></i></div>
+        <div class="hero5">
+          <div class="mesh"></div>
+          <div class="faas">Future-as-a-Service</div>
+          <div class="sub">One subscription. Every tomorrow. Cancel anytime.</div>
+          <div>
+            <span class="aibadge">AI-POWERED</span><span class="aibadge">AI-POWERED</span><span class="aibadge">AI-POWERED</span>
+          </div>
+          <span class="trial">Start free trial</span>
+        </div>
+      </section>
+
+      <!-- F6: agent-native -->
+      <section id="ph6" data-ph="6">
+        <div class="ghost"></div>
+        <div class="inner6">
+          <div style="height:36px"></div>
+          <div class="jsonblock">{
+  "site": "thefuture.dev",
+  "purpose": "explain tomorrow",
+  "claims_verified": 3412,
+  "human_readable": false,
+  "agent_readable": true
+}</div>
+          <div class="apirow"><em>GET</em> /v1/future → 200 OK · 41ms &nbsp;&nbsp; <em>POST</em> /v1/verify → 200 OK · 8ms</div>
+          <div><span class="badge6">verified-for-agents ✓</span></div>
+          <div class="marq6"><span>agent#4211 negotiated price · agent#0937 verified claim · agent#7742 summarized page · agent#1180 booked consultation · agent#4211 negotiated price · agent#0937 verified claim</span></div>
+        </div>
+        <div id="bigMsg"></div>
+      </section>
+
+      <!-- F7 placeholder inside viewport: the page itself, seen small -->
+      <section id="ph7" data-ph="7" style="background:#fff;font-family:'Segoe UI',sans-serif;">
+        <div style="padding:120px 40px 0;text-align:center;color:#556;font-size:22px;line-height:1.7;">
+          The future didn't arrive as a destination.<br>It dissolved into everyday tools.
+          <div style="margin-top:30px;font-size:13px;color:#99a;">thefuture.dev · est. 1994</div>
+        </div>
+      </section>
+
+      <!-- shared, restyled continuity nodes -->
+      <div id="headline">THE FUTURE</div>
+      <div id="contactEl"></div>
+
+      <!-- the suffocation layer (F5) -->
+      <div id="overlays">
+        <div class="ov" id="ovCookie">
+          <div class="panel">
+            <h3>Your privacy matters</h3>
+            We and our 847 partners use cookies to enhance your future.
+            <div><b>Accept all</b><i>Manage preferences</i></div>
+          </div>
+        </div>
+        <div class="ov" id="ovNews">
+          <h3>DON'T MISS THE FUTURE</h3>
+          Join 120,000 readers. No spam, ever.*
+          <span class="fld">you@email.com</span><b>Subscribe</b>
+        </div>
+        <div class="ov" id="ovChat">
+          <div class="chead">Futura · AI assistant</div>
+          <div class="cbody"><span>Hi! How can I help you today?</span></div>
+        </div>
+        <div class="ov" id="ovPush">
+          <b style="background:#eee;color:#333;">future-as-a-service.io wants to</b><br>
+          Show notifications
+          <div><i>Block</i><b>Allow</b></div>
+        </div>
+        <div class="ov" id="ovPay">
+          <h3>You've read 1 of 1 free articles</h3>
+          <p>Continue reading the future for $9/month</p>
+          <b>Subscribe</b>
+        </div>
+        <div class="ov" id="ovPromo">⚡ FUTURE FRIDAY — 50% OFF FaaS PRO · ENDS SOON ⚡</div>
+        <div class="ov" id="ovVideo"><span class="vlive">LIVE</span><span class="vtitle">The Future Keynote</span><span class="vbar"></span></div>
+      </div>
+
+    </div><!-- /viewport -->
+  </div><!-- /browser -->
+
+  <!-- F7: answer engine (stage level) -->
+  <div id="engine">
+    <div class="qwrap">
+      <span class="qpill">what happened to the future?</span>
+      <div id="answer"></div>
+      <span id="srcchip">source: thefuture.dev</span>
+    </div>
+  </div>
+
+  <!-- F8: presence -->
+  <canvas id="glow"></canvas>
+  <div id="floatText"></div>
+
+  <!-- F9: closing card -->
+  <div id="finale">
+    <div class="f1">WEB 1994–2040 · 46 years of the web, in two minutes</div>
+    <div class="f2">ANDRAS KANAI · CREATIVE FUTURIST · KANAI.HU</div>
+    <div class="f3">press 1–9 to time travel · R to replay</div>
+  </div>
+
+  <!-- continuity: odometer, counter, cue, hud -->
+  <div id="odo"><span id="odoYear">1994</span></div>
+  <div id="counterBox"></div>
+  <div id="cueBar"></div>
+  <div id="pauseBadge">⏸ PAUSED — SPACE TO RESUME</div>
+  <div id="hud"></div>
+
+</div><!-- /stage -->
+
+<script>
+'use strict';
+/* ============================================================
+   WEB 1994–2040 — timeline engine
+   master clock: performance.now() · cue table with catch-up
+   controls: SPACE pause · R replay · 1–9 phase jump · D debug
+   ============================================================ */
+const $=s=>document.querySelector(s);
+const body=document.body;
+const DUR=120;
+
+const PHASES=[
+  {n:1,t:0,  y0:1994,y1:1996},
+  {n:2,t:16, y0:1997,y1:2003},
+  {n:3,t:30, y0:2004,y1:2011},
+  {n:4,t:44, y0:2012,y1:2018},
+  {n:5,t:56, y0:2019,y1:2026},
+  {n:6,t:70, y0:2027,y1:2032},
+  {n:7,t:86, y0:2033,y1:2037},
+  {n:8,t:98, y0:2038,y1:2040},
+  {n:9,t:110,y0:2040,y1:2040},
+];
+function phaseAt(t){for(let i=PHASES.length-1;i>=0;i--){if(t>=PHASES[i].t)return PHASES[i];}return PHASES[0];}
+function phaseEnd(p){const i=PHASES.indexOf(p);return i<PHASES.length-1?PHASES[i+1].t:DUR;}
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const easeOutQuad=u=>1-(1-u)*(1-u);
+const easeOutCubic=u=>1-Math.pow(1-u,3);
+const spaced=n=>Math.round(n).toLocaleString('en-US').replace(/,/g,' ');
+const pad=(n,w)=>String(Math.round(n)).padStart(w,'0');
+
+/* ---------- era content for shared nodes ---------- */
+const URLS={
+  2:'http://www.futurezone.net/portal/intro.swf',
+  3:'https://thefuture.blog',
+  4:'https://thefuture.io',
+  5:'https://future-as-a-service.io',
+  6:'agents://thefuture.dev/v1',
+  7:'https://thefuture.dev',
+};
+const HEADLINES={1:'THE FUTURE',2:'THE FUTURE',3:'THE FUTURE',4:'THE FUTURE, SIMPLIFIED.',5:'THE FUTURE',6:'THE FUTURE',7:'THE FUTURE',8:'',9:''};
+const CONTACTS={
+  1:'<a>✉ mail me: andras@futurezone.net</a>',
+  2:'SIGN MY GUESTBOOK!!!',
+  3:'comments (48) — join the conversation',
+  4:'💬 chat with us',
+  5:'💬 chat with us',
+  6:'agent endpoint: api.thefuture.dev/v1',
+  7:'',8:'',9:'',
+};
+const COUNTER_HTML={
+  1:'You are visitor number <b id="cv">000042</b>',
+  2:'You are visitor no. <b id="cv">0018394</b>',
+  3:'<b id="cv">2 481 570</b> visitors',
+  4:'<b id="cv">18 402 118</b> visitors',
+  5:'<b id="cv">94 217 006</b> visitors · live',
+  6:'humans today: <b>12</b> · agents today: <b id="cv">3 412</b>',
+  7:'<b id="cv">94 217 006</b> visitors · answers served: <b id="ans">0</b>',
+  8:'',9:'',
+};
+
+const MODEM_TXT='DIALING…\nCONNECTING AT 28.8kbps…\n▓▓▓░░░';
+const URL1='http://www.futurezone.net/~andras/thefuture.html';
+const ANSWER_TXT="The future didn't arrive as a destination. It dissolved into everyday tools — pages became answers, browsing became asking, and the web quietly disappeared into everything.";
+const FLOAT_TXT='No page. No screen. Just presence.';
+
+/* ---------- element refs ---------- */
+const odoYear=$('#odoYear'),odo=$('#odo'),counterBox=$('#counterBox'),contactEl=$('#contactEl'),
+      headline=$('#headline'),urltext=$('#urltext'),cueBar=$('#cueBar'),modemEl=$('#modem'),
+      ph1=$('#ph1'),ph2=$('#ph2'),ph3=$('#ph3'),bigMsg=$('#bigMsg'),
+      loadbar=$('#loadbar'),loadpct=$('#loadpct'),answerEl=$('#answer'),srcchip=$('#srcchip'),
+      finale=$('#finale'),floatText=$('#floatText'),glow=$('#glow'),hud=$('#hud');
+
+/* F8 letters */
+FLOAT_TXT.split('').forEach(ch=>{
+  const s=document.createElement('span');s.textContent=ch;floatText.appendChild(s);
+});
+const floatSpans=[...floatText.children];
+
+/* F1 star tile (canvas → dataURL, no external resource) */
+(function makeStars(){
+  const c=document.createElement('canvas');c.width=180;c.height=180;
+  const x=c.getContext('2d');
+  x.fillStyle='#000010';x.fillRect(0,0,180,180);
+  for(let i=0;i<46;i++){
+    const px=Math.random()*180,py=Math.random()*180,r=Math.random()*1.4+.3;
+    x.fillStyle=['#ffffff','#ffe9a0','#9fd0ff'][i%3];
+    x.beginPath();x.arc(px,py,r,0,7);x.fill();
+  }
+  $('#ph1 .starbg').style.backgroundImage='url('+c.toDataURL()+')';
+})();
+
+/* SKIP INTRO: the button flees on hover — that's the joke */
+$('#skipintro').addEventListener('mouseenter',e=>{
+  const b=e.target;
+  b.style.transform='translate('+(-40-Math.random()*260)+'px,'+(-20-Math.random()*160)+'px)';
+  setTimeout(()=>{b.style.transform='';},900);
+});
+
+/* ============================================================
+   clock
+   ============================================================ */
+let playing=true,t0=performance.now(),pausedAt=0,autoPaused=false;
+function now(){return playing?clamp((performance.now()-t0)/1000,0,DUR):pausedAt;}
+function pause(){if(!playing)return;pausedAt=now();playing=false;body.classList.add('paused');}
+function resume(){if(playing)return;t0=performance.now()-pausedAt*1000;playing=true;body.classList.remove('paused');}
+
+/* ============================================================
+   cue table (discrete state changes; continuous motion lives in render)
+   ============================================================ */
+function enterPhase(n){
+  body.dataset.phase=n;
+  headline.textContent=HEADLINES[n];
+  contactEl.innerHTML=CONTACTS[n];
+  counterBox.innerHTML=COUNTER_HTML[n];
+  if(n!==1)urltext.textContent=URLS[n]||'';
+  cueBar.classList.remove('show');
+}
+function showCue(txt){cueBar.textContent=txt;cueBar.classList.add('show');}
+
+const CUES=[
+  {t:0,   fn:()=>enterPhase(1)},
+  {t:3.4, fn:()=>ph1.classList.add('loaded')},
+  {t:6.0, fn:()=>showCue('1994 · the web is 3,000 pages big')},
+  {t:8.0, fn:()=>{ph1.classList.add('stars');body.classList.add('starsOn');}},
+  {t:16,  fn:()=>{body.classList.remove('starsOn');enterPhase(2);}},
+  {t:19.6,fn:()=>ph2.classList.add('loaded')},
+  {t:21.5,fn:()=>showCue('1999 · every site is an experience')},
+  {t:30,  fn:()=>enterPhase(3)},
+  {t:32,  fn:()=>showCue('2007 · the web learns to talk back')},
+  {t:42.2,fn:()=>ph3.classList.add('flash')},
+  {t:44,  fn:()=>enterPhase(4)},
+  {t:46,  fn:()=>showCue('2014 · one web, every screen')},
+  {t:56,  fn:()=>enterPhase(5)},
+  {t:58,  fn:()=>$('#ovCookie').classList.add('show')},
+  {t:60,  fn:()=>$('#ovNews').classList.add('show')},
+  {t:62,  fn:()=>$('#ovChat').classList.add('show')},
+  {t:63.5,fn:()=>$('#ovPush').classList.add('show')},
+  {t:65,  fn:()=>$('#ovPay').classList.add('show')},
+  {t:66.5,fn:()=>{$('#ovPromo').classList.add('show');$('#ovVideo').classList.add('show');}},
+  {t:67,  fn:()=>showCue('2026 · 94 million visitors. how many readers?')},
+  {t:69.5,fn:()=>body.classList.add('freeze')},          /* half a second of total stillness */
+  {t:70,  fn:()=>{body.classList.remove('freeze');enterPhase(6);}}, /* one frame: the sweep */
+  {t:72.5,fn:()=>{bigMsg.textContent='BUILT FOR THE WRONG USER';bigMsg.classList.add('m1');}},
+  {t:74,  fn:()=>showCue("2030 · the web's biggest user isn't human")},
+  {t:78.5,fn:()=>{bigMsg.textContent='REBUILT FOR THE NEW ONE';bigMsg.classList.add('m2');}},
+  {t:86,  fn:()=>enterPhase(7)},
+  {t:88.5,fn:()=>showCue('2035 · 68% of searches ended without a click. then the rest followed.')},
+  {t:95.5,fn:()=>srcchip.classList.add('show')},
+  {t:98,  fn:()=>enterPhase(8)},
+  {t:105.5,fn:()=>showCue("2040 · the web didn't die. it dissolved.")},
+  {t:110, fn:()=>enterPhase(9)},
+  {t:110.8,fn:()=>finale.classList.add('s1')},
+  {t:113.2,fn:()=>finale.classList.add('s2')},
+  {t:117, fn:()=>finale.classList.add('s3')},
+];
+let ci=0;
+
+function resetState(){
+  ph1.classList.remove('loaded','stars');
+  ph2.classList.remove('loaded');
+  ph3.classList.remove('flash');
+  body.classList.remove('freeze','starsOn');
+  document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'));
+  bigMsg.textContent='';bigMsg.classList.remove('m1','m2');
+  srcchip.classList.remove('show');
+  finale.classList.remove('s1','s2','s3');
+  cueBar.classList.remove('show');
+  urltext.textContent='';
+}
+
+function seekTo(t){
+  t=clamp(t,0,DUR);
+  body.classList.add('noanim');
+  resetState();
+  ci=0;
+  if(playing){t0=performance.now()-t*1000;}else{pausedAt=t;}
+  while(ci<CUES.length&&CUES[ci].t<=t){CUES[ci].fn();ci++;}
+  render(t);
+  void body.offsetWidth; /* flush styles before re-enabling transitions */
+  body.classList.remove('noanim');
+}
+
+/* ============================================================
+   render — everything continuous is computed from the clock
+   ============================================================ */
+let lastYear=0,frames=0,fpsT=0,fps=0;
+
+function render(t){
+  /* the F6-entry freeze: visuals hold at 69.5 for half a second */
+  const vt=(t>=69.5&&t<70)?69.5:t;
+  const p=phaseAt(vt);
+  const u=clamp((vt-p.t)/(phaseEnd(p)-p.t),0,1);
+
+  /* --- year odometer (rhythm engine) --- */
+  let y;
+  if(p.n===8){y=2038+2*easeOutCubic(clamp(u/.85,0,1));}
+  else if(p.n===9){y=2040;}
+  else{y=p.y0+(p.y1-p.y0+1)*u;}
+  const yi=Math.min(p.y1,Math.floor(y));
+  if(yi!==lastYear){lastYear=yi;odoYear.textContent=yi;}
+  odo.style.opacity=(p.n===8)?(u<.7?1:1-((u-.7)/.3)*.8):(p.n===9?0:1);
+
+  /* --- visitor counter dramaturgy --- */
+  const cv=document.getElementById('cv');
+  if(cv){
+    if(p.n===1){cv.textContent=pad(42,6);}
+    else if(p.n===2){cv.textContent=pad(hcount(vt),7);}
+    else if(p.n<=5){cv.textContent=spaced(hcount(vt));}
+    else if(p.n===6){cv.textContent=spaced(3412+Math.floor((vt-70)*37));}
+    else if(p.n===7){
+      const down=94217006*(1-easeOutQuad(clamp((vt-86)/10,0,1)));
+      cv.textContent=spaced(down);
+      const ans=document.getElementById('ans');
+      if(ans)ans.textContent=spaced(240118305*easeOutCubic(clamp((vt-86)/11,0,1)));
+    }
+  }
+
+  /* --- F1: modem handshake + typed URL --- */
+  if(p.n===1&&vt<3.4){
+    modemEl.textContent=MODEM_TXT.slice(0,Math.floor(vt*14));
+    urltext.textContent=URL1.slice(0,Math.floor(clamp((vt-.8)/2.2,0,1)*URL1.length));
+  }else if(p.n===1){urltext.textContent=URL1;}
+
+  /* --- F2: loading bar --- */
+  if(p.n===2&&vt<19.6){
+    const lp=clamp((vt-16)/3.4,0,1);
+    loadbar.style.width=(lp*100)+'%';
+    loadpct.textContent=Math.floor(lp*100)+'%';
+  }
+
+  /* --- F7: the synthesized answer types itself --- */
+  if(p.n===7){
+    answerEl.textContent=ANSWER_TXT.slice(0,Math.floor(clamp((vt-87.5)/8,0,1)*ANSWER_TXT.length));
+  }
+
+  /* --- F8: presence text, letter by letter --- */
+  if(p.n===8){
+    floatSpans.forEach((s,i)=>{
+      s.style.opacity=clamp((vt-(100+i*.14))/.6,0,1);
+    });
+    drawGlow(vt);
+  }
+
+  /* --- HUD --- */
+  frames++;
+  if(performance.now()-fpsT>500){fps=Math.round(frames*1000/(performance.now()-fpsT));frames=0;fpsT=performance.now();}
+  if(body.classList.contains('hud')){
+    hud.textContent='t='+t.toFixed(1)+'s  phase='+p.n+'  fps='+fps;
+  }
+}
+
+/* counter growth F2–F5: exponential interpolation between era anchors */
+const CANCH=[[16,18394],[30,2481570],[44,18402118],[56,94217006]];
+function hcount(t){
+  if(t<16)return 42;
+  if(t>=56)return 94217006;
+  for(let i=0;i<CANCH.length-1;i++){
+    const a=CANCH[i],b=CANCH[i+1];
+    if(t<b[0]){const uu=(t-a[0])/(b[0]-a[0]);return a[1]*Math.pow(b[1]/a[1],uu);}
+  }
+  return 94217006;
+}
+
+/* F8 glow: breathing warmth + a visual pulse at a resting 60/min */
+const gx=glow.getContext('2d');
+function sizeGlow(){glow.width=innerWidth;glow.height=innerHeight;}
+sizeGlow();addEventListener('resize',sizeGlow);
+function drawGlow(vt){
+  const w=glow.width,h=glow.height;
+  gx.clearRect(0,0,w,h);
+  const e=vt-98;
+  const breathe=1+0.05*Math.sin(e*2*Math.PI*0.16);
+  const ph=e%1;                                 /* 60 bpm */
+  const beat=Math.exp(-7*ph)+0.5*Math.exp(-9*Math.max(0,ph-.22));
+  const R=Math.min(w,h)*0.34*breathe;
+  const g=gx.createRadialGradient(w/2,h/2,0,w/2,h/2,R*(1.15+0.12*beat));
+  g.addColorStop(0,'rgba(255,196,130,'+(0.34+0.15*beat)+')');
+  g.addColorStop(.55,'rgba(200,120,80,'+(0.14+0.07*beat)+')');
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  gx.fillStyle=g;gx.fillRect(0,0,w,h);
+}
+
+/* ============================================================
+   main loop + controls
+   ============================================================ */
+function loop(){
+  const t=now();
+  while(ci<CUES.length&&CUES[ci].t<=t){CUES[ci].fn();ci++;}
+  render(t);
+  requestAnimationFrame(loop);
+}
+
+addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();playing?pause():resume();}
+  else if(e.key==='r'||e.key==='R'){resume();seekTo(0);}
+  else if(e.key==='d'||e.key==='D'){body.classList.toggle('hud');}
+  else if(e.key>='1'&&e.key<='9'){seekTo(PHASES[+e.key-1].t);}
+});
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&playing){autoPaused=true;pause();}
+  else if(!document.hidden&&autoPaused){autoPaused=false;resume();}
+});
+
+/* autostart — no sound, no autoplay gate, no start button */
+enterPhase(1);
+t0=performance.now();
+requestAnimationFrame(loop);
+</script>
+</body>
+</
